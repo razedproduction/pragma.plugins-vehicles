@@ -5,7 +5,7 @@ are optional, editable templates ([design](design.md)).
 
 Legend: ✅ done · 🚧 in progress · 📋 planned
 
-The plugin has its own versions (DECISIONS #9). Every milestone lists the Continuum services
+The plugin has its own versions (DECISIONS #9, #11): V1–V3 are 0.1–0.3, 1.0.0 follows V3, V4 is 1.1.0. Every milestone lists the Continuum services
 ([plugin services](https://github.com/razedproduction/pragma.component-physics/blob/master/docs/plugin-services.md))
 it needs and the Continuum milestone that ships them; work on a milestone starts when they are
 released. Each milestone ends with reference scenes, golden hashes (tier A), a bench and a
@@ -27,7 +27,7 @@ PS-16 (M3); PS-4 batch queries (M4); PS-10 filtering (exists).
 - [ ] `pragma_vehicles` plugin: registration with its services, in-step stage, `PhysicsFrame` section,
       checkpoint state, asset validators; component model with model traits, driveline graph assembled and validated from the
       present components, run-time swaps; `VehicleProfile` and editable `VehiclePreset` assets with validation;
-      in-step stage with substeps; Continuum's `DynamicRayCastVehicleController` (`342bec4`) rewritten as the simplest models (DECISIONS #8)
+      in-step stage with substeps; the simplest models rewritten from the behaviour and tests of Continuum's `DynamicRayCastVehicleController` (`342bec4`), no code copied (DECISIONS #10)
 - [ ] Wheel contact (ray, sphere/cylinder casts in batches); spring-damper suspension, bump stops, anti-roll bars
 - [ ] Slip-based tyres with friction ellipse and load sensitivity; surfaces per `MaterialId`
 - [ ] Engine torque curve, rev limiter, engine braking; automatic gearbox; open/locked/simple LSD diffs; brakes with bias, handbrake
@@ -61,7 +61,11 @@ when this milestone starts).
 - [ ] **Full soft-body tyres** (bursts, rolling off the rim), on Continuum's PS-13 (gas-pressure law with leak
       for closed soft bodies, soft-body solve in a moving frame, attachments to fast-rotating bodies)
 
-## V4 — Simulator-grade components (0.4.0)
+## 1.0.0 — API review (after V3)
+
+- [ ] API review, complete rustdoc, versioning policy, the supported Continuum range, publication
+
+## V4 — Simulator-grade components (1.1.0)
 
 Continuum prerequisites: PS-8 chassis flex (M6); S3 dense wind for wakes (M15).
 

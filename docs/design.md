@@ -224,9 +224,9 @@ suspension, simple friction, no engine, gearbox or differentials. It had two reg
 `issue_925_wheel_rotation` and `issue_946_vehicle_braking_friction`. Continuum removed it with
 its DECISIONS #51. The code is in Continuum's history at `342bec4`:
 `src/control/ray_cast_vehicle_controller.rs` (~820 lines) and `crates/rapier3d/tests/`. It is the
-first implementation of the simplest contact, suspension and tyre models of §1, rewritten against
-the plugin services. Its tests become golden tests here. Apache-2.0: the copied code keeps the
-attribution to Rapier in `NOTICE`.
+specification of the simplest contact, suspension and tyre models of §1: they are **rewritten**
+against the plugin services, and no code is copied (DECISIONS #10). The scenes and expected results
+of its two tests are re-created here as golden tests.
 
 ## 9. Crate and dependencies
 
