@@ -6,9 +6,11 @@ before changing anything. A change of direction is a new entry in `DECISIONS.md`
 
 ## Rules
 
-1. **Continuum's public API only.** No private hooks, no fork of the engine. If the physics engine
-   lacks something, open an issue in [Continuum](https://github.com/razedproduction/pragma.component-physics)
-   asking for a generic service (its `docs/plugin-services.md` §1). Do not work around the gap here.
+1. **Public APIs of the pragma components only.** No private hooks, no forks. This plugin works in a
+   pair with Continuum and the other components (design, "Working with the pragma components").
+   If a component lacks something, ask that component. For physics, open an issue in
+   [Continuum](https://github.com/razedproduction/pragma.component-physics) asking for a generic
+   service (its `docs/plugin-services.md` §1). Do not work around the gap here.
 2. **No physics solvers here.** Solvers live only in Continuum (Continuum DECISIONS #53). This plugin
    computes forces and targets for its own items inside its in-step stage.
 3. **Determinism (tier A).** Do not iterate over hash maps in the stage, and do not split work by

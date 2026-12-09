@@ -2,27 +2,40 @@
 
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 
-**pragma.plugins-vehicles** is a pure-Rust vehicles plugin for Continuum, the pragma physics engine.
+**pragma.plugins-vehicles** is a pure-Rust vehicles plugin for the pragma engine, working in a pair
+with Continuum (physics) and the other pragma components.
 It simulates suspension, engine, wheels, tyres and transmission plausibly, **with a choice**: each
 vehicle picks its components and models, from pleasant semi-arcade handling to a full driving
 simulator, on one API and the same outputs for audio and gameplay.
 
 ## Place in the pragma ecosystem
 
-This repository is a **plugin** of [Continuum](https://github.com/razedproduction/pragma.component-physics), the physics engine of the pragma ecosystem.
-Plugin support (finding, loading, versions, enabling per project) belongs to the pragma asset
-component. The plugin uses **only Continuum's public API**: its
-[physics services](https://github.com/razedproduction/pragma.component-physics/blob/master/docs/plugin-services.md) and extension points. It adds no physics
-solver of its own, since every solver lives in the engine (Continuum DECISIONS #53). What it needs
-and does not find there is requested from Continuum as a generic service.
+This plugin is part of the **pragma engine**, not an extension of a single component. It works in a
+pair with Continuum, the physics engine, and alongside the other pragma components. It uses their
+public APIs and owns the domain logic that belongs to none of them; none of them depends on it.
+Every integration point is agreed with that component's own design. Physics needs are requested
+from Continuum as generic services ([plugin services](https://github.com/razedproduction/pragma.component-physics/blob/master/docs/plugin-services.md), PS-*). It adds no physics solver of its
+own (Continuum DECISIONS #53). Other needs go to the component concerned. Plugin support (finding,
+loading, versions, enabling per project) belongs to the pragma asset component.
 
-| Component | What it is |
+| Component | What the plugin uses it for |
 |---|---|
-| [pragma.core](https://github.com/razedproduction/pragma.core) | Threads, jobs, the frame graph, async tasks |
-| [Continuum — pragma.component-physics](https://github.com/razedproduction/pragma.component-physics) | The physics engine; provides the services this plugin uses |
-| [pragma.component-assets](https://github.com/razedproduction/pragma.component-assets) | Assets; hosts plugin support (loading, versions) |
-| [pragma.plugins-vehicles](https://github.com/razedproduction/pragma.plugins-vehicles) | Vehicles plugin |
-| [pragma.plugins-characters](https://github.com/razedproduction/pragma.plugins-characters) | Active characters plugin |
+| [Continuum — pragma.component-physics](https://github.com/razedproduction/pragma.component-physics) | Physics: chassis and wheel bodies, contacts, batch casts, the in-step stage for tyres and driveline, fields for aero and water (services PS-*, §11) |
+| [pragma.core](https://github.com/razedproduction/pragma.core) | Runs as tasks of the core's pool and frame graph; no own threads |
+| [pragma.component-ecs](https://github.com/razedproduction/pragma.component-ecs) | A vehicle is an entity; wheels, engine, gearbox, differentials and assists are its components (§1) |
+| [pragma.component-assets](https://github.com/razedproduction/pragma.component-assets) | Plugin loading; `VehicleProfile` and `VehiclePreset` assets with validation and hot reload |
+| [pragma.component-input](https://github.com/razedproduction/pragma.component-input) | Driver inputs (throttle, brake, steering, clutch, gear) and force-feedback output to steering wheels |
+| [pragma.component-audio](https://github.com/razedproduction/pragma.component-audio) | Engine rpm and load, turbo, gear shifts, tyre slip per surface, suspension and impacts (§5) |
+| [pragma.component-renderer](https://github.com/razedproduction/pragma.component-renderer) | Wheel, suspension and steering visuals; visual tyre deformation (§1.1); debug drawing |
+| [pragma.component-runtime](https://github.com/razedproduction/pragma.component-runtime) | Transform hierarchy: wheel and suspension visuals under the chassis |
+| [pragma.component-animation](https://github.com/razedproduction/pragma.component-animation) | Driver and rider animation (hands on the wheel, leaning on a motorcycle) |
+| [pragma.component-ai](https://github.com/razedproduction/pragma.component-ai) | AI drivers (paths, targets); distant AI vehicles on kinematic paths (§6) |
+| [pragma.component-editor](https://github.com/razedproduction/pragma.component-editor) | Preset editing, handling-target tuning, test tracks (§7) |
+| [pragma.component-ui](https://github.com/razedproduction/pragma.component-ui) | HUD and telemetry graphs (§5) |
+| [pragma.plugins-characters](https://github.com/razedproduction/pragma.plugins-characters) | Occupants and riders; ejection hands an occupant to the active ragdoll |
+| [pragma.component-math](https://github.com/razedproduction/pragma.component-math) | Public math types |
+
+Full details: [design](docs/design.md), section "Working with the pragma components".
 
 ## Status
 
@@ -50,7 +63,7 @@ game's own.
 - **Vehicle types:** cars, trucks, trailers, motorcycles, tracked and off-road vehicles, rail, boats
   and aircraft, all on the same engine and driveline.
 
-## What it asks from Continuum
+## What it asks from Continuum (physics)
 
 - An in-step stage with substeps, so tyre and driveline forces act in the same step.
 - Body state and forces at points.

@@ -2,8 +2,8 @@
 
 Status: **design**, moved here from Continuum (pragma.component-physics) on 2026-12-09
 (Continuum DECISIONS #51). Implementation follows the [roadmap](roadmap.md). Decisions:
-[DECISIONS.md](../DECISIONS.md). Physics comes from Continuum through its
-[plugin services](https://github.com/razedproduction/pragma.component-physics/blob/master/docs/plugin-services.md) (PS-1 … PS-16, §11).
+[DECISIONS.md](../DECISIONS.md). It is a plugin of the pragma engine that works in a pair with Continuum (physics, through its
+[plugin services](https://github.com/razedproduction/pragma.component-physics/blob/master/docs/plugin-services.md), §11) and with the other pragma components (§12).
 
 References: "#N" is a decision of this plugin; "Continuum #N" is a decision of the physics engine.
 
@@ -231,8 +231,8 @@ of its two tests are re-created here as golden tests.
 ## 9. Crate and dependencies
 
 `pragma_vehicles` (this repository): a plugin, loaded through the pragma asset component's plugin
-support. It depends only on Continuum's public API (`pragma_physics_framework` and the engine
-crates) and registers an in-step stage, a `PhysicsFrame` section, checkpoint state and asset
+support. It uses only public APIs: Continuum's (`pragma_physics_framework` and the engine crates)
+and those of the other pragma components (§12). With Continuum it registers an in-step stage, a `PhysicsFrame` section, checkpoint state and asset
 validators. Aero (S4), water (S7/S8) and terrain (S14) act through Continuum's fields (PS-14), never
 as dependencies. The components that use them are inert when those solvers are not compiled in
 (Continuum #54); a registration that requires one fails with a typed error. 3D first. A 2D version
@@ -274,3 +274,36 @@ for side-view games (wheels, suspension, engine and gearbox on a planar body) co
 
 A missing or insufficient service is requested from Continuum as a generic service, never as
 vehicle code in the engine (Continuum #52).
+
+## 12. Working with the pragma components
+
+This plugin is part of the **pragma engine**, not an extension of a single component. It works in a
+pair with Continuum, the physics engine, and alongside the other pragma components. It uses their
+public APIs and owns the domain logic that belongs to none of them; none of them depends on it.
+Every integration point is agreed with that component's own design. Physics needs are requested
+from Continuum as generic services ([plugin services](https://github.com/razedproduction/pragma.component-physics/blob/master/docs/plugin-services.md), PS-*). It adds no physics solver of its
+own (Continuum DECISIONS #53). Other needs go to the component concerned. Plugin support (finding,
+loading, versions, enabling per project) belongs to the pragma asset component.
+
+| Component | What the plugin uses it for |
+|---|---|
+| [Continuum — pragma.component-physics](https://github.com/razedproduction/pragma.component-physics) | Physics: chassis and wheel bodies, contacts, batch casts, the in-step stage for tyres and driveline, fields for aero and water (services PS-*, §11) |
+| [pragma.core](https://github.com/razedproduction/pragma.core) | Runs as tasks of the core's pool and frame graph; no own threads |
+| [pragma.component-ecs](https://github.com/razedproduction/pragma.component-ecs) | A vehicle is an entity; wheels, engine, gearbox, differentials and assists are its components (§1) |
+| [pragma.component-assets](https://github.com/razedproduction/pragma.component-assets) | Plugin loading; `VehicleProfile` and `VehiclePreset` assets with validation and hot reload |
+| [pragma.component-input](https://github.com/razedproduction/pragma.component-input) | Driver inputs (throttle, brake, steering, clutch, gear) and force-feedback output to steering wheels |
+| [pragma.component-audio](https://github.com/razedproduction/pragma.component-audio) | Engine rpm and load, turbo, gear shifts, tyre slip per surface, suspension and impacts (§5) |
+| [pragma.component-renderer](https://github.com/razedproduction/pragma.component-renderer) | Wheel, suspension and steering visuals; visual tyre deformation (§1.1); debug drawing |
+| [pragma.component-runtime](https://github.com/razedproduction/pragma.component-runtime) | Transform hierarchy: wheel and suspension visuals under the chassis |
+| [pragma.component-animation](https://github.com/razedproduction/pragma.component-animation) | Driver and rider animation (hands on the wheel, leaning on a motorcycle) |
+| [pragma.component-ai](https://github.com/razedproduction/pragma.component-ai) | AI drivers (paths, targets); distant AI vehicles on kinematic paths (§6) |
+| [pragma.component-editor](https://github.com/razedproduction/pragma.component-editor) | Preset editing, handling-target tuning, test tracks (§7) |
+| [pragma.component-ui](https://github.com/razedproduction/pragma.component-ui) | HUD and telemetry graphs (§5) |
+| [pragma.plugins-characters](https://github.com/razedproduction/pragma.plugins-characters) | Occupants and riders; ejection hands an occupant to the active ragdoll |
+| [pragma.component-math](https://github.com/razedproduction/pragma.component-math) | Public math types |
+
+Order inside a frame: input and AI requests are read before the physics tick. The plugin's in-step
+stage runs inside Continuum's step. Animation, audio, renderer and UI read the plugin's events and
+state after the tick, through frame-graph resources, never during the step. Interfaces to
+components that have no code yet are traits in this plugin (as `PoseSource`/`PoseSink` for
+animation), replaced by the component's own API once it ships.
