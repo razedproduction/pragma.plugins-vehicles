@@ -2,8 +2,10 @@
 
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 
-**Kinesis** (repository `pragma.plugins-vehicles`) is a pure-Rust vehicles plugin for the pragma engine, working in a pair
-with Physis (physics) and the other pragma components.
+**Kinesis** (repository `pragma.plugins-vehicles`) is a pure-Rust vehicles plugin for the pragma
+engine, built on **Kinetic Drive**: every vehicle is composed from real parts on one physically
+consistent model, from arcade feel to a full simulator. It works in a pair with Physis (physics)
+and the other pragma components.
 It simulates suspension, engine, wheels, tyres and transmission plausibly, **with a choice**: each
 vehicle picks its components and models, from pleasant semi-arcade handling to a full driving
 simulator, on one API and the same outputs for audio and gameplay.
@@ -46,7 +48,9 @@ Physis 1.1.0.
 
 ## Design at a glance
 
-A vehicle is **composed per entity**: the developer picks each component and its model. Components
+**Kinetic Drive** (from Greek κίνησις, "motion"; DECISIONS #13) is the name of the approach: one
+physically consistent model under every vehicle, fidelity chosen per vehicle and per component,
+and handling feel tuned by assists on top rather than by fake physics. A vehicle is **composed per entity**: the developer picks each component and its model. Components
 include wheels with their own contact, suspension and tyre models, engine, clutch, gearbox, transfer
 case, differentials, brakes, steering, aero, damage and each assist. Models are built in or the
 game's own.

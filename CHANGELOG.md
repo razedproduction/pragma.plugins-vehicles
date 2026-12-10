@@ -9,6 +9,8 @@ All notable changes are documented here. The format follows
 
 - Public name **Kinesis** (Greek κίνησις, "motion"); the physics engine is now named Physis
   (formerly Continuum) (DECISIONS #12).
+- The approach is named **Kinetic Drive**: vehicles composed from real parts on one physically
+  consistent model, from arcade to simulator (README, DECISIONS #13).
 
 ### Added
 
