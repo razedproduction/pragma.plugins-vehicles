@@ -1,3 +1,7 @@
+<p align="center">
+<img width="160" height="160" alt="Kairos_Какой_то_тамAsset-14@4 167x" src="https://github.com/user-attachments/assets/3d1b6597-95a2-48ab-a2ea-26039fab8638" />
+</p>
+
 # Kinesis
 
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
