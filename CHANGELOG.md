@@ -5,9 +5,14 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Public name **Kinesis** (Greek κίνησις, "motion"); the physics engine is now named Physis
+  (formerly Continuum) (DECISIONS #12).
+
 ### Added
 
-- Design moved from Continuum (pragma.component-physics, commit `342bec4`, Continuum DECISIONS #51):
-  `docs/design.md`, `docs/roadmap.md`, `DECISIONS.md` (#1–#11; #2–#7 carried from Continuum #38–#43).
-- The physics services this plugin asks from Continuum (design §11).
+- Design moved from Physis (pragma.component-physics, commit `342bec4`, Physis DECISIONS #51):
+  `docs/design.md`, `docs/roadmap.md`, `DECISIONS.md` (#1–#11; #2–#7 carried from Physis #38–#43).
+- The physics services this plugin asks from Physis (design §11).
 - README, CONTRIBUTING, Apache-2.0 LICENSE.

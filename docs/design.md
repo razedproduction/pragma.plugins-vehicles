@@ -1,11 +1,11 @@
 # Vehicles plugin: design
 
-Status: **design**, moved here from Continuum (pragma.component-physics) on 2026-12-09
-(Continuum DECISIONS #51). Implementation follows the [roadmap](roadmap.md). Decisions:
-[DECISIONS.md](../DECISIONS.md). It is a plugin of the pragma engine that works in a pair with Continuum (physics, through its
+Status: **design**, moved here from Physis (pragma.component-physics) on 2026-12-09
+(Physis DECISIONS #51). Implementation follows the [roadmap](roadmap.md). Decisions:
+[DECISIONS.md](../DECISIONS.md). It is a plugin of the pragma engine that works in a pair with Physis (physics, through its
 [plugin services](https://github.com/razedproduction/pragma.component-physics/blob/master/docs/plugin-services.md), §11) and with the other pragma components (§12).
 
-References: "#N" is a decision of this plugin; "Continuum #N" is a decision of the physics engine.
+References: "#N" is a decision of this plugin; "Physis #N" is a decision of the physics engine.
 
 ## 0. Goal
 
@@ -18,7 +18,7 @@ arcade kart to a full driving simulator, on the same API and the same audio and 
 
 ## 1. Composition: the vehicle is what its entity contains (#6)
 
-A vehicle is an entity with **components** (through the ECS bridge, Continuum #6, or the plain
+A vehicle is an entity with **components** (through the ECS bridge, Physis #6, or the plain
 Rust API). Every component is **optional** except the chassis, and every component has
 **interchangeable models**. The developer adds only what the game needs and pays only for that:
 
@@ -65,7 +65,7 @@ subsystem:
 |---|---|---|---|
 | **Visual** (any vehicle) | no physics: the deflection, contact patch and pressure of the active tyre model drive the render mesh (sidewall bulge, flattening, flat tyre look) | ~0 | every game that wants tyres to *look* soft |
 | **Flexible ring** | a reduced model in the vehicles crate: the belt as a ring of 32–96 nodes with bending, radial and tangential sidewall stiffness and damping, lateral belt deflection, inflation pressure; the tread as brush elements on the contact nodes, so grip keeps the slip-based/Magic Formula behaviour while the patch shape and pressure distribution come from the deformation | ~5–15 µs | obstacles, kerbs, potholes, low and changing pressure, run-flat, rough off-road |
-| **Full soft body** (hero vehicles) | the tyre is a **soft body of Continuum** (Continuum #22; service PS-13): a volumetric or shell mesh with tread and sidewall materials, bead particles attached to the rim body, the enclosed air as a gas-pressure law, contacts through the soft-contact path, tearing for punctures and bursts, plasticity for a damaged carcass | ~100–300 µs, to be measured | close-up and hero vehicles, monster trucks, low-pressure off-road, cinematics, destruction |
+| **Full soft body** (hero vehicles) | the tyre is a **soft body of Physis** (Physis #22; service PS-13): a volumetric or shell mesh with tread and sidewall materials, bead particles attached to the rim body, the enclosed air as a gas-pressure law, contacts through the soft-contact path, tearing for punctures and bursts, plasticity for a damaged carcass | ~100–300 µs, to be measured | close-up and hero vehicles, monster trucks, low-pressure off-road, cinematics, destruction |
 
 Design points:
 
@@ -78,11 +78,11 @@ Design points:
 - **Same outputs.** Hub force and torque, slip, load and telemetry are the same as for rigid
   tyres, so assists, the driveline, audio and gameplay do not care which tyre model runs.
 - **LOD and faults.** Full soft body → flexible ring → rigid tyre with distance (tier A: from
-  replicated points of interest, Continuum #37, PS-15). A deformable tyre that diverges falls back to the
-  rigid tyre model for that vehicle and is reported (Continuum #36, #52).
-- **Continuum services** needed by the full soft-body option (requested as PS-13): a gas-pressure law with leak rate for
+  replicated points of interest, Physis #37, PS-15). A deformable tyre that diverges falls back to the
+  rigid tyre model for that vehicle and is reported (Physis #36, #52).
+- **Physis services** needed by the full soft-body option (requested as PS-13): a gas-pressure law with leak rate for
   closed soft bodies (today: a volume-preservation constraint), soft-body solve in a moving frame,
-  attachments to a fast-rotating rigid body. Needed before V3; Continuum schedules PS-13 when V3 starts.
+  attachments to a fast-rotating rigid body. Needed before V3; Physis schedules PS-13 when V3 starts.
 
 ### 1.2 Presets: optional and editable (#6)
 
@@ -149,7 +149,7 @@ mild steering assist, auto gearbox), **Sim-lite** (ABS/TCS as the car has them),
                                            chassis rigid body (core solver, same step)
 ```
 
-- **The chassis** is an ordinary Continuum rigid body (or a multibody in simulation suspension), in the same
+- **The chassis** is an ordinary Physis rigid body (or a multibody in simulation suspension), in the same
   world and solver as everything else: two-way contacts, joints, CCD.
 - **The driveline** is a small 1D rotational system (engine, clutch, gear stages, differentials,
   axles, wheels) solved **implicitly** as one system, so a locked diff, a stiff clutch or a heavy
@@ -157,11 +157,11 @@ mild steering assist, auto gearbox), **Sim-lite** (ABS/TCS as the car has them),
 - **Tyres and driveline run substepped inside the physics step** (default 4× at 60 Hz, up to 16×
   for simulation), with the chassis state frozen for the substeps and the resulting forces applied
   in the same step. Tyre forces one tick late would oscillate at high speed, so vehicles are a stage
-  of the step, not a field solver coupled through the force accumulator one tick late (Continuum [solvers.md](https://github.com/razedproduction/pragma.component-physics/blob/master/docs/solvers.md) §2). The stage is Continuum's in-step stage, PS-1.
-- **Wheel contact** queries use Continuum's batch rays and batch shape casts (Continuum #48, PS-4), all
+  of the step, not a field solver coupled through the force accumulator one tick late (Physis [solvers.md](https://github.com/razedproduction/pragma.component-physics/blob/master/docs/solvers.md) §2). The stage is Physis's in-step stage, PS-1.
+- **Wheel contact** queries use Physis's batch rays and batch shape casts (Physis #48, PS-4), all
   wheels of all vehicles in batches, each excluding its own vehicle's colliders.
 - **Surfaces**: tyre parameters per `MaterialId` pair (asphalt, gravel, sand, mud, grass, snow, ice,
-  wet). Deformable ground comes from Continuum's S14 (ruts, sinking), water depth from S7/S8, both read through fields (PS-14).
+  wet). Deformable ground comes from Physis's S14 (ruts, sinking), water depth from S7/S8, both read through fields (PS-14).
 
 ## 4. Vehicle types
 
@@ -198,17 +198,17 @@ mild steering assist, auto gearbox), **Sim-lite** (ABS/TCS as the car has them),
 - **LOD**: the player's and nearby vehicles with their chosen components; distant AI vehicles swap
   to simpler models (an editable LOD template per vehicle), then to kinematic movement along a path;
   swaps keep momentum. In `Strict` and `SameMachine` worlds
-  the distances come from replicated points of interest (Continuum #37, PS-15).
+  the distances come from replicated points of interest (Physis #37, PS-15).
 - **Determinism tier A**: inputs are commands; every built-in model is deterministic, so network prediction
   and rollback of vehicles work.
-- **Fault tolerance** (Continuum #36; extension isolation, Continuum #52): wheel spin and driveline speeds are bounded; a driveline that
+- **Fault tolerance** (Physis #36; extension isolation, Physis #52): wheel spin and driveline speeds are bounded; a driveline that
   diverges is reset to rolling with the chassis; a broken vehicle is isolated, the world continues.
   Fault-injection tests are part of each milestone.
 
 ## 7. Tuning and tools
 
 - `VehicleProfile` asset: geometry, masses, suspension, tyre sets, engine curves, gear ratios,
-  differentials, assists; validated at load through Continuum's asset validators (Continuum [fault-tolerance.md](https://github.com/razedproduction/pragma.component-physics/blob/master/docs/fault-tolerance.md) §3.1).
+  differentials, assists; validated at load through Physis's asset validators (Physis [fault-tolerance.md](https://github.com/razedproduction/pragma.component-physics/blob/master/docs/fault-tolerance.md) §3.1).
 - **Handling targets**: the author can state targets (0–100 km/h time, top speed, understeer at a
   given lateral acceleration, braking distance) and an offline tool fits the free parameters to them
   on the test tracks below, so semi-arcade cars can be tuned by feel numbers, not by coefficients.
@@ -219,10 +219,10 @@ mild steering assist, auto gearbox), **Sim-lite** (ABS/TCS as the car has them),
 
 ## 8. Starting point
 
-Continuum's fork of Rapier had `DynamicRayCastVehicleController`: ray-cast wheels, spring–damper
+Physis's fork of Rapier had `DynamicRayCastVehicleController`: ray-cast wheels, spring–damper
 suspension, simple friction, no engine, gearbox or differentials. It had two regression tests,
-`issue_925_wheel_rotation` and `issue_946_vehicle_braking_friction`. Continuum removed it with
-its DECISIONS #51. The code is in Continuum's history at `342bec4`:
+`issue_925_wheel_rotation` and `issue_946_vehicle_braking_friction`. Physis removed it with
+its DECISIONS #51. The code is in Physis's history at `342bec4`:
 `src/control/ray_cast_vehicle_controller.rs` (~820 lines) and `crates/rapier3d/tests/`. It is the
 specification of the simplest contact, suspension and tyre models of §1: they are **rewritten**
 against the plugin services, and no code is copied (DECISIONS #10). The scenes and expected results
@@ -231,13 +231,13 @@ of its two tests are re-created here as golden tests.
 ## 9. Crate and dependencies
 
 `pragma_vehicles` (this repository): a plugin, loaded through the pragma asset component's plugin
-support. It uses only public APIs: Continuum's (`pragma_physics_framework` and the engine crates)
-and those of the other pragma components (§12). With Continuum it registers an in-step stage, a `PhysicsFrame` section, checkpoint state and asset
-validators. Aero (S4), water (S7/S8) and terrain (S14) act through Continuum's fields (PS-14), never
+support. It uses only public APIs: Physis's (`pragma_physics_framework` and the engine crates)
+and those of the other pragma components (§12). With Physis it registers an in-step stage, a `PhysicsFrame` section, checkpoint state and asset
+validators. Aero (S4), water (S7/S8) and terrain (S14) act through Physis's fields (PS-14), never
 as dependencies. The components that use them are inert when those solvers are not compiled in
-(Continuum #54); a registration that requires one fails with a typed error. 3D first. A 2D version
+(Physis #54); a registration that requires one fails with a typed error. 3D first. A 2D version
 for side-view games (wheels, suspension, engine and gearbox on a planar body) comes later
-(Continuum #30).
+(Physis #30).
 
 ## 10. Sources (public)
 
@@ -251,7 +251,7 @@ for side-view games (wheels, suspension, engine and gearbox on a planar body) co
 - A. J. C. Schmeitz. *A Semi-Empirical Three-Dimensional Model of the Pneumatic Tyre Rolling over Arbitrarily Uneven Road Surfaces.* PhD thesis, TU Delft, 2004.
 - M. Gipser. *FTire: a physically based application-oriented tyre model for use with detailed MBS and finite-element suspension models.* Vehicle System Dynamics 43, 2005 (the flexible-belt approach; no code or data used).
 
-## 11. What this plugin asks from Continuum
+## 11. What this plugin asks from Physis
 
 | Service | Used for |
 |---|---|
@@ -272,22 +272,22 @@ for side-view games (wheels, suspension, engine and gearbox on a planar body) co
 | PS-15 points of interest | LOD in `Strict` and `SameMachine` worlds |
 | PS-16 step context | substep index, seeded randomness, sync mode |
 
-A missing or insufficient service is requested from Continuum as a generic service, never as
-vehicle code in the engine (Continuum #52).
+A missing or insufficient service is requested from Physis as a generic service, never as
+vehicle code in the engine (Physis #52).
 
 ## 12. Working with the pragma components
 
 This plugin is part of the **pragma engine**, not an extension of a single component. It works in a
-pair with Continuum, the physics engine, and alongside the other pragma components. It uses their
+pair with Physis, the physics engine, and alongside the other pragma components. It uses their
 public APIs and owns the domain logic that belongs to none of them; none of them depends on it.
 Every integration point is agreed with that component's own design. Physics needs are requested
-from Continuum as generic services ([plugin services](https://github.com/razedproduction/pragma.component-physics/blob/master/docs/plugin-services.md), PS-*). It adds no physics solver of its
-own (Continuum DECISIONS #53). Other needs go to the component concerned. Plugin support (finding,
+from Physis as generic services ([plugin services](https://github.com/razedproduction/pragma.component-physics/blob/master/docs/plugin-services.md), PS-*). It adds no physics solver of its
+own (Physis DECISIONS #53). Other needs go to the component concerned. Plugin support (finding,
 loading, versions, enabling per project) belongs to the pragma asset component.
 
 | Component | What the plugin uses it for |
 |---|---|
-| [Continuum — pragma.component-physics](https://github.com/razedproduction/pragma.component-physics) | Physics: chassis and wheel bodies, contacts, batch casts, the in-step stage for tyres and driveline, fields for aero and water (services PS-*, §11) |
+| [Physis — pragma.component-physics](https://github.com/razedproduction/pragma.component-physics) | Physics: chassis and wheel bodies, contacts, batch casts, the in-step stage for tyres and driveline, fields for aero and water (services PS-*, §11) |
 | [pragma.core](https://github.com/razedproduction/pragma.core) | Runs as tasks of the core's pool and frame graph; no own threads |
 | [pragma.component-ecs](https://github.com/razedproduction/pragma.component-ecs) | A vehicle is an entity; wheels, engine, gearbox, differentials and assists are its components (§1) |
 | [pragma.component-assets](https://github.com/razedproduction/pragma.component-assets) | Plugin loading; `VehicleProfile` and `VehiclePreset` assets with validation and hot reload |
@@ -303,7 +303,7 @@ loading, versions, enabling per project) belongs to the pragma asset component.
 | [pragma.component-math](https://github.com/razedproduction/pragma.component-math) | Public math types |
 
 Order inside a frame: input and AI requests are read before the physics tick. The plugin's in-step
-stage runs inside Continuum's step. Animation, audio, renderer and UI read the plugin's events and
+stage runs inside Physis's step. Animation, audio, renderer and UI read the plugin's events and
 state after the tick, through frame-graph resources, never during the step. Interfaces to
 components that have no code yet are traits in this plugin (as `PoseSource`/`PoseSink` for
 animation), replaced by the component's own API once it ships.
